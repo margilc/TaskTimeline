@@ -17,16 +17,25 @@ export const PROGRESS_KEY = 'progress_status';
  *  file has nothing else. */
 export const LEGACY_PROGRESS_KEY = 'status';
 
+/** The values OKF gives `status`: a file's `status` with one of them is
+ *  OKF's, never a task's progress. */
+export const OKF_STATUSES = ['draft', 'stable', 'deprecated'];
+
 function hasValue(v: unknown): boolean {
     return v !== undefined && v !== null && v !== '';
 }
 
+function isProgress(v: unknown): boolean {
+    return hasValue(v) && !OKF_STATUSES.includes(String(v).toLowerCase());
+}
+
 /** The key a task file's progress is read from and changed in:
- *  `progress_status`, or `status` in a file that has a value only there. A
- *  file that has both keeps its `status` (an OKF value) untouched. Works on
- *  the plugin's own parse and on Obsidian's frontmatter object alike. */
+ *  `progress_status`, or `status` in a file that has a value only there and
+ *  not one of OKF's (`OKF_STATUSES`). A file's OKF `status` is left
+ *  untouched. Works on the plugin's own parse and on Obsidian's frontmatter
+ *  object alike. */
 export function progressKey(frontmatter: Record<string, unknown>): string {
-    return !hasValue(frontmatter[PROGRESS_KEY]) && hasValue(frontmatter[LEGACY_PROGRESS_KEY])
+    return !hasValue(frontmatter[PROGRESS_KEY]) && isProgress(frontmatter[LEGACY_PROGRESS_KEY])
         ? LEGACY_PROGRESS_KEY
         : PROGRESS_KEY;
 }

@@ -94,6 +94,10 @@ Body`;
         // A key without a value is none.
         expect(status('progress_status:\nstatus: Old\n')).toBe('Old');
         expect(status('')).toBe('planned');
+        // OKF's values of `status` are never a task's progress.
+        expect(status('status: stable\n')).toBe('planned');
+        expect(status('status: Draft\n')).toBe('planned');
+        expect(status('status: deprecated\n')).toBe('planned');
     });
 
     test('throws error for missing name', () => {

@@ -68,6 +68,8 @@ describe('updateTaskFrontmatter (the function that writes user files)', () => {
         expect(await write({ status: 'stable', progress_status: 'To Do' }, 'Done'))
             .toEqual({ status: 'stable', progress_status: 'Done' });
         expect(await write({ status: 'stable', progress_status: 'To Do' })).toEqual({ status: 'stable' });
+        // A file with only OKF's status gets progress_status beside it.
+        expect(await write({ status: 'stable' }, 'Done')).toEqual({ status: 'stable', progress_status: 'Done' });
         // Obsidian reads `progress_status:` with no value as null: none.
         expect(await write({ progress_status: null, status: 'To Do' }, 'Done'))
             .toEqual({ progress_status: null, status: 'Done' });
