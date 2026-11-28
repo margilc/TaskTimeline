@@ -70,7 +70,7 @@ Obsidian's `Events` class, event names in the `PluginEvent` enum. State operatio
 
 - Filename: `YYYYMMDD_IDENTIFIER.md` — kept in sync with frontmatter by `canonicalizeFile` (collisions get `_N` suffixes; name-sync tolerates them)
 - Required frontmatter: `name`, `start` (YYYY-MM-DD)
-- Optional: `end`, `category`, `status`, `priority` (1–5, default 5), `horizontal_mode`
+- Optional: `end`, `category`, `progress_status` (the task's status; a file with only `status` is read and written there: `progressKey` in `taskUtils`), `priority` (1–5, default 5), `horizontal_mode`
 - `projectId`/`responsible` are **not** read — the project is the parent folder
 - Progress from markdown checkboxes (`-`/`*`/`+`/ordered) outside code fences
 

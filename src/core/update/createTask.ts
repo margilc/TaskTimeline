@@ -39,7 +39,7 @@ export async function createTask(app: App, state: IAppState, taskData: NewTaskFo
 		start: taskData.start,
 		...(taskData.end && { end: taskData.end }),
 		...(taskData.category && { category: taskData.category }),
-		...(taskData.status && { status: taskData.status }),
+		...(taskData.status && { progress_status: taskData.status }),
 		priority: parseInt(taskData.priority || "5", 10) || 5,
 		...(taskData.horizontalMode && { horizontal_mode: true })
 	};

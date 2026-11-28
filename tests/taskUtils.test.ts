@@ -84,6 +84,18 @@ Body`;
         expect(task.status).toBe('in-progress');
     });
 
+    test('reads progress_status, and status where that is all a file has', () => {
+        const status = (front: string) =>
+            parseTaskFromContent(`---\nname: T\nstart: 2024-01-15\n${front}---\nBody`, 'test.md').status;
+        expect(status('progress_status: in-progress\n')).toBe('in-progress');
+        expect(status('status: in-progress\n')).toBe('in-progress');
+        // A file with both keeps `status` for OKF.
+        expect(status('status: stable\nprogress_status: Done\n')).toBe('Done');
+        // A key without a value is none.
+        expect(status('progress_status:\nstatus: Old\n')).toBe('Old');
+        expect(status('')).toBe('planned');
+    });
+
     test('throws error for missing name', () => {
         const content = readTestFile('invalid_task_no_name.md');
         expect(() => parseTaskFromContent(content, 'test.md')).toThrow('Task must have a valid name field');

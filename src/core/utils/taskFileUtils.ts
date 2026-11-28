@@ -1,4 +1,5 @@
 import { App, TFile } from 'obsidian';
+import { PROGRESS_KEY, progressKey } from './taskUtils';
 
 /**
  * Sanitize a task name into a filename identifier.
@@ -63,7 +64,9 @@ export function isAlignedIdentifier(fileIdentifier: string, nameIdentifier: stri
  *
  * @param app - Obsidian app instance
  * @param filePath - Path to the task file
- * @param updates - Object with key-value pairs to update in frontmatter
+ * @param updates - Object with key-value pairs to update in frontmatter.
+ *   `progress_status` (written and deleted) lands in the key the file reads
+ *   its progress from: `status` in a file that has only that (`progressKey`).
  */
 export async function updateTaskFrontmatter(
     app: App,
@@ -77,13 +80,15 @@ export async function updateTaskFrontmatter(
     }
 
     await app.fileManager.processFrontMatter(file, (frontmatter) => {
+        const progress = progressKey(frontmatter);
+        const target = (key: string) => (key === PROGRESS_KEY ? progress : key);
         for (const [key, value] of Object.entries(updates)) {
             if (value !== undefined) {
-                frontmatter[key] = value;
+                frontmatter[target(key)] = value;
             }
         }
         for (const key of deleteKeys) {
-            delete frontmatter[key];
+            delete frontmatter[target(key)];
         }
     });
 }

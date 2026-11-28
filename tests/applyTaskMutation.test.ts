@@ -117,7 +117,7 @@ describe('applyTaskMutation - horizontal drag', () => {
 });
 
 describe('applyTaskMutation - grouping changes', () => {
-    it('writes status field for status grouping', async () => {
+    it('writes the status as progress_status for status grouping', async () => {
         const task = makeTask();
         const app = makeApp();
         const asm = makeAppStateManager(task);
@@ -128,7 +128,7 @@ describe('applyTaskMutation - grouping changes', () => {
         });
 
         expect(mockUpdateFm).toHaveBeenCalledWith(
-            app, task.filePath, { status: 'Done' }, []
+            app, task.filePath, { progress_status: 'Done' }, []
         );
         expect(mockCanonicalize).not.toHaveBeenCalled();
     });
@@ -174,7 +174,7 @@ describe('applyTaskMutation - grouping changes', () => {
         });
 
         expect(mockUpdateFm).toHaveBeenCalledWith(
-            app, task.filePath, {}, ['status']
+            app, task.filePath, {}, ['progress_status']
         );
     });
 });

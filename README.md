@@ -31,7 +31,7 @@ name: Develop Login Module
 start: 2026-01-15
 end: 2026-02-05
 category: development
-status: In Progress
+progress_status: In Progress
 priority: 2
 ---
 
@@ -43,7 +43,8 @@ priority: 2
 ```
 
 - **Required**: `name`, `start` (YYYY-MM-DD)
-- **Optional**: `end` (YYYY-MM-DD, may equal `start`), `category`, `status`, `priority` (1–5, default 5), `horizontal_mode: true`
+- **Optional**: `end` (YYYY-MM-DD, may equal `start`), `category`, `progress_status`, `priority` (1–5, default 5), `horizontal_mode: true`
+- **`progress_status`, not `status`**: OKF (Open Knowledge Format) reserves `status` for `draft`, `stable` and `deprecated`. A file that has only `status` is still read and changed there; a new task gets `progress_status`.
 - **Progress** is parsed from checkboxes (`- [ ]`, `* [x]`, `+ [ ]`, `1. [ ]`) outside code blocks
 
 ## Projects

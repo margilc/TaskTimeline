@@ -46,6 +46,33 @@ describe('updateTaskFrontmatter (the function that writes user files)', () => {
         expect(frontmatter).toEqual({ name: 'T', start: '2026-02-01', priority: 3 });
     });
 
+    it('writes progress_status into the key the file keeps its progress in', async () => {
+        const file = new TFile('Taskdown/P/20260110_T.md');
+        const write = async (frontmatter: Record<string, unknown>, value?: string) => {
+            const app = makeApp(frontmatter, file);
+            if (value === undefined) {
+                await updateTaskFrontmatter(app, file.path, {}, ['progress_status']);
+            } else {
+                await updateTaskFrontmatter(app, file.path, { progress_status: value });
+            }
+            return frontmatter;
+        };
+        // A new file, or one that has the key: progress_status.
+        expect(await write({ name: 'T' }, 'Done')).toEqual({ name: 'T', progress_status: 'Done' });
+        expect(await write({ name: 'T', progress_status: 'To Do' }, 'Done'))
+            .toEqual({ name: 'T', progress_status: 'Done' });
+        // A file that says only status keeps that key.
+        expect(await write({ name: 'T', status: 'To Do' }, 'Done')).toEqual({ name: 'T', status: 'Done' });
+        expect(await write({ name: 'T', status: 'To Do' })).toEqual({ name: 'T' });
+        // A file with both keeps its status (an OKF value).
+        expect(await write({ status: 'stable', progress_status: 'To Do' }, 'Done'))
+            .toEqual({ status: 'stable', progress_status: 'Done' });
+        expect(await write({ status: 'stable', progress_status: 'To Do' })).toEqual({ status: 'stable' });
+        // Obsidian reads `progress_status:` with no value as null: none.
+        expect(await write({ progress_status: null, status: 'To Do' }, 'Done'))
+            .toEqual({ progress_status: null, status: 'Done' });
+    });
+
     it('skips undefined write values', async () => {
         const frontmatter: Record<string, unknown> = { name: 'T' };
         const file = new TFile('Taskdown/P/20260110_T.md');

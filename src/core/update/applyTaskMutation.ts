@@ -4,7 +4,7 @@ import type { AppStateManager } from "../AppStateManager";
 import { updateTaskFrontmatter } from "../utils/taskFileUtils";
 import { canonicalizeFile } from "../utils/canonicalizeFile";
 import { EMPTY_GROUP_LABELS } from "../utils/groupingUtils";
-import { taskIdFromPath } from "../utils/taskUtils";
+import { PROGRESS_KEY, taskIdFromPath } from "../utils/taskUtils";
 
 export interface TaskGroupAssignment {
     groupBy: string;
@@ -68,12 +68,15 @@ function buildChange(mutation: TaskMutation): MutationChange {
     if (mutation.newGroupValue) {
         const { groupBy, value } = mutation.newGroupValue;
         if (groupBy === 'status' || groupBy === 'category') {
+            // A task's status is written as `progress_status`, which
+            // updateTaskFrontmatter puts where the file keeps it.
+            const key = groupBy === 'status' ? PROGRESS_KEY : groupBy;
             if (value === EMPTY_GROUP_LABELS[groupBy]) {
                 patch[groupBy] = '';
-                deletes.push(groupBy);
+                deletes.push(key);
             } else {
                 patch[groupBy] = value;
-                writes[groupBy] = value;
+                writes[key] = value;
             }
         } else if (groupBy === 'priority') {
             if (value === EMPTY_GROUP_LABELS.priority) {

@@ -6,6 +6,31 @@ export function taskIdFromPath(filePath: string): string {
     return fileName.replace(/\.md$/, '');
 }
 
+/** The frontmatter key of a task's progress. `status` is reserved by OKF
+ *  (Open Knowledge Format) for `draft`, `stable` and `deprecated`, and a
+ *  note with any other value drops out of an OKF reader's current knowledge,
+ *  so task files say `progress_status`. Endless Canvas reads and writes the
+ *  same (pkp, ticket m11-06). */
+export const PROGRESS_KEY = 'progress_status';
+
+/** The key of a task's progress before `progress_status`, still read where a
+ *  file has nothing else. */
+export const LEGACY_PROGRESS_KEY = 'status';
+
+function hasValue(v: unknown): boolean {
+    return v !== undefined && v !== null && v !== '';
+}
+
+/** The key a task file's progress is read from and changed in:
+ *  `progress_status`, or `status` in a file that has a value only there. A
+ *  file that has both keeps its `status` (an OKF value) untouched. Works on
+ *  the plugin's own parse and on Obsidian's frontmatter object alike. */
+export function progressKey(frontmatter: Record<string, unknown>): string {
+    return !hasValue(frontmatter[PROGRESS_KEY]) && hasValue(frontmatter[LEGACY_PROGRESS_KEY])
+        ? LEGACY_PROGRESS_KEY
+        : PROGRESS_KEY;
+}
+
 /** The leading YAML frontmatter block, CRLF-tolerant. Group 1 = inner text. */
 export const FRONTMATTER_BLOCK_REGEX = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n)?/;
 
@@ -31,7 +56,7 @@ export function parseTaskFromContent(fileContent: string, filePath: string): ITa
         start: frontmatter.start,
         end: frontmatter.end ?? '',
         category: frontmatter.category ?? 'default',
-        status: frontmatter.status ?? 'planned',
+        status: frontmatter[progressKey(frontmatter)] ?? 'planned',
         priority: frontmatter.priority ?? 5,
         filePath,
         content: contentBody,
